@@ -1,0 +1,87 @@
+# Job 1 : Commandes Git & Push initial
+
+echo "# relance" >> README.md
+git add README.md
+git commit -m "Relance manuelle workflow GitHub Actions"
+git push origin main
+
+
+# Job 2 : Modification Application + Commit & Push
+
+# Modifier app/index.html localement (exemple modification manuelle)
+# puis commit et push
+git add app/index.html
+git commit -m "Mise à jour version app - V2.0"
+git push origin main
+
+
+# Job 3 : Installation runner GitHub Actions auto-hébergé (exemple Debian/Linux)
+
+mkdir actions-runner && cd actions-runner
+curl -o actions-runner-linux-x64.tar.gz -L https://github.com/actions/runner/releases/download/v2.X.X/actions-runner-linux-x64.tar.gz
+tar xzf ./actions-runner-linux-x64.tar.gz
+./config.sh --url https://github.com/TON_UTILISATEUR/TON_REPO --token TON_JETON
+./run.sh
+
+# Optionnel : configurer le runner pour démarrer en service (adapté à ta distrib)
+sudo ./svc.sh install
+sudo ./svc.sh start
+
+
+# Job 4 : Commandes Ansible pour déploiement
+
+ansible-playbook -i inventory.ini ansible/deploy.yml
+
+# Pour plus de détails et debug  
+ansible-playbook -i inventory.ini ansible/deploy.yml -vvvv
+
+
+# Job 5 : Test connectivité SSH et réseau (depuis la machine runner local ou VM user)
+
+ping 172.16.44.132
+nc -vz 172.16.44.132 22
+ssh -i /home/user/github_deploy_key deployuser@172.16.44.132
+
+
+# Job 6 : Installation et configuration sur runner local
+
+sudo apt update
+sudo apt install -y ansible rsync
+
+chmod 600 /home/user/github_deploy_key
+
+# (Dans le workflow GitHub Actions)
+echo "[web]" > inventory.ini
+echo "${{ secrets.SERVER_IP }} ansible_user=${{ secrets.SERVER_USER }}" >> inventory.ini
+chmod 600 inventory.ini
+
+
+# Job 7 : Déclenchement pipeline complet
+
+# Modifier app/index.html
+# (exemple modification directe non en commande)
+
+# Commit & Push changement pour déclencher pipeline
+git add app/index.html
+git commit -m "Mise à jour version app - V2.0"
+git push origin main
+
+
+# Job 8 : Commandes et concepts pour sécurité avancée (exemple commandes SAST, DAST ne sont pas explicites, voici les outils à mettre en place)
+
+# Exemple ajout SonarQube scanner ou GitHub CodeQL dans GitHub Actions :
+# (extrait YAML à ajouter dans workflow, commande spécifique dépend du tool)
+
+# Pour installer Snyk CLI localement (SCA) (si besoin) :
+npm install -g snyk
+
+# Lancer un scan Snyk localement (exemple) :
+snyk test
+
+# DAST exemple avec OWASP ZAP en mode CLI (exemple) :
+zap-cli quick-scan --self-contained --start-options '-config api.disablekey=true'
+
+# (Ces commandes sont à intégrer dans des jobs GitHub Actions adaptés)
+
+
+
